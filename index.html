@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MitroScan — Digital Guide to Mitrovica</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="script.js" defer></script>
+</head>
+
+<body class="access-mode">
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" class="loading-screen" aria-label="Loading MitroScan">
+  <div class="loading-content">
+    <div class="loading-logo">
+      <span class="brand-badge">M</span>
+      <span>MITRO<span>SCAN</span></span>
+    </div>
+    <div class="loading-spinner"></div>
+    <p data-en="Discovering Mitrovica..." data-sq="Duke zbuluar Mitrovicën...">Duke zbuluar Mitrovicën...</p>
+  </div>
+</div>
+
+<!-- FIRST SCREEN -->
+<section id="access-screen" aria-label="MitroScan welcome">
+  <div class="access-top">
+    <a class="access-brand" href="#">
+      <span class="brand-badge">M</span>
+      <span>MITRO<span>SCAN</span></span>
+    </a>
+    <button class="language-button" id="access-language-toggle" onclick="toggleLanguage()">ENG</button>
+  </div>
+
+  <div class="access-content">
+    <span class="access-kicker" data-en="DIGITAL GUIDE TO MITROVICA" data-sq="UDHËZUESI DIGJITAL I MITROVICËS">UDHËZUESI DIGJITAL I MITROVICËS</span>
+    <h1 data-en="Discover the place you want." data-sq="Zbulo vendin që dëshiron.">Zbulo vendin që dëshiron.</h1>
+    <p data-en="Scan a MitroScan QR code to discover its story." data-sq="Skano një kod QR të MitroScan për të zbuluar historinë e tij.">Skano një kod QR të MitroScan për të zbuluar historinë e tij.</p>
+    <button class="access-scan-button" onclick="enterFromAccess('scan')">
+      <span>▦</span>
+      <span data-en="SCAN QR CODE" data-sq="SKANO KODIN QR">SKANO KODIN QR</span>
+    </button>
+    <button class="access-explore" onclick="enterFromAccess('explore')" data-en="or explore locations" data-sq="ose eksploro lokacionet">ose eksploro lokacionet</button>
+  </div>
+
+  <div class="access-bottom">MITROSCAN · INNOVATION LAB</div>
+</section>
+
+<header class="site-header">
+<div class="header-inner">
+<a class="brand" href="#" onclick="showPage('home');return false">
+  <span class="brand-badge">M</span>
+  <span class="brand-text">MITRO<span class="brand-accent">SCAN</span></span>
+  <span class="brand-pill">Innovation Lab</span>
+</a>
+
+<nav class="main-nav">
+  <button class="nav-item active" data-page="home" onclick="showPage('home')" data-en="Home" data-sq="Kryefaqja">Kryefaqja</button>
+  <button class="nav-item" data-page="explore" onclick="showPage('explore')" data-en="Explore" data-sq="Eksploro">Eksploro</button>
+  <button class="nav-item" data-page="scan" onclick="showPage('scan')" data-en="QR Scanner" data-sq="Skaneri QR">Skaneri QR</button>
+  <button class="nav-item" data-page="favorites" onclick="showPage('favorites')" data-en="Favorites" data-sq="Të preferuarat">Të preferuarat</button>
+  <button class="nav-item admin-link" data-page="admin" onclick="showPage('admin')" hidden>Admin Panel</button>
+  <button class="nav-item" data-page="about" onclick="showPage('about')" data-en="About" data-sq="Rreth nesh">Rreth nesh</button>
+</nav>
+
+<div class="header-actions">
+  <button class="icon-button" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">☀︎</button>
+  <button class="language-button" id="language-toggle" onclick="toggleLanguage()">ALB</button>
+  <button class="btn-scan-quick" onclick="showPage('scan')">▦ <span data-en="Scan Board" data-sq="Skano kodin">Skano kodin</span></button>
+  <button class="mobile-toggle" onclick="toggleMobileNav()" aria-label="Open navigation">☰</button>
+</div>
+</div>
+
+<div class="mobile-drawer" id="mobile-drawer">
+  <button onclick="showPage('home')" data-en="Home" data-sq="Kryefaqja">Kryefaqja</button>
+  <button onclick="showPage('explore')" data-en="Explore" data-sq="Eksploro">Eksploro</button>
+  <button onclick="showPage('scan')" data-en="QR Scanner" data-sq="Skaneri QR">Skaneri QR</button>
+  <button onclick="showPage('favorites')" data-en="Favorites" data-sq="Të preferuarat">Të preferuarat</button>
+  <button class="admin-link" onclick="showPage('admin')" hidden>Admin Panel</button>
+  <button onclick="showPage('about')" data-en="About" data-sq="Rreth nesh">Rreth nesh</button>
+</div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+<div class="hero-section">
+<div class="hero-copy">
+  <div class="badge-tag"><i></i><span data-en="DISCOVER MITROVICA · INNOVATION LAB" data-sq="ZBULO MITROVICËN · LABORATORI I INOVACIONIT">ZBULO MITROVICËN · LABORATORI I INOVACIONIT</span></div>
+
+  <h1 class="hero-title">
+    <span data-en="Every place" data-sq="Çdo vend">Çdo vend</span><br>
+    <span data-en="has a " data-sq="ka një ">ka një </span><span class="gradient-text" data-en="story." data-sq="histori.">histori.</span>
+  </h1>
+
+  <p class="hero-lead" data-en="Discover the history, culture and natural beauty of Mitrovica through an interactive digital guide." data-sq="Zbuloni historinë, kulturën dhe bukurinë natyrore të Mitrovicës përmes një udhëzuesi digjital interaktiv.">Zbuloni historinë, kulturën dhe bukurinë natyrore të Mitrovicës përmes një udhëzuesi digjital interaktiv.</p>
+
+  <div class="hero-cta">
+    <button class="btn btn-primary" onclick="showPage('explore')" data-en="Explore Locations →" data-sq="Eksploro lokacionet →">Eksploro lokacionet →</button>
+    <button class="btn btn-secondary" onclick="showPage('scan')" data-en="Scan a QR Code" data-sq="Skano një kod QR">Skano një kod QR</button>
+  </div>
+
+  <div class="hero-stats">
+    <div><b id="location-count">05</b><span data-en="Landmark locations" data-sq="Lokacione">Lokacione</span></div>
+    <div><b>3+</b><span data-en="Heritage categories" data-sq="Kategori të trashëgimisë">Kategori të trashëgimisë</span></div>
+    <div><b>100%</b><span data-en="Open digital access" data-sq="Qasje digjitale">Qasje digjitale</span></div>
+  </div>
+</div>
+
+<div class="map-card">
+  <div class="map-card-header">
+    <div><span class="online-dot"></span><strong data-en="Interactive Map of Mitrovica" data-sq="Harta interaktive e Mitrovicës">Harta interaktive e Mitrovicës</strong></div>
+    <span class="map-hint" data-en="Select a marker for details & directions" data-sq="Zgjidh një shenjë për detaje dhe udhëzime">Zgjidh një shenjë për detaje dhe udhëzime</span>
+  </div>
+  <div id="homeMap" class="home-map-element" aria-label="Interactive map of Mitrovica"></div>
+  <div class="map-footer">
+    <span data-en="● History　● Culture　● Nature" data-sq="● Historia　● Kultura　● Natyra">● Historia　● Kultura　● Natyra</span>
+    <div id="home-quick-pins"></div>
+  </div>
+</div>
+</div>
+
+<div class="content-block">
+<div class="section-header center">
+<span class="sub-heading" data-en="HOW IT WORKS" data-sq="SI FUNKSIONON">SI FUNKSIONON</span>
+<h2 data-en="Three Steps. One Connected City." data-sq="Tre hapa. Një qytet i lidhur.">Tre hapa. Një qytet i lidhur.</h2>
+<p data-en="Connect physical places with their stories." data-sq="Lidhni vendet fizike me historitë e tyre.">Lidhni vendet fizike me historitë e tyre.</p>
+</div>
+
+<div class="steps-grid">
+<article class="step-card">
+  <b>01</b>
+  <h3 data-en="Spot a Physical Board" data-sq="Gjeni një tabelë informuese">Gjeni një tabelë informuese</h3>
+  <p data-en="Find a MitroScan information board at a landmark." data-sq="Gjeni një tabelë informuese MitroScan pranë një monumenti ose lokacioni.">Gjeni një tabelë informuese MitroScan pranë një monumenti ose lokacioni.</p>
+</article>
+<article class="step-card">
+  <b>02</b>
+  <h3 data-en="Scan the QR Code" data-sq="Skano kodin QR">Skano kodin QR</h3>
+  <p data-en="Use your phone camera or the built-in scanner." data-sq="Përdorni kamerën e telefonit ose skanerin e integruar.">Përdorni kamerën e telefonit ose skanerin e integruar.</p>
+</article>
+<article class="step-card">
+  <b>03</b>
+  <h3 data-en="Listen & Learn" data-sq="Zbuloni dhe mësoni">Zbuloni dhe mësoni</h3>
+  <p data-en="Explore each location's history, culture and nature." data-sq="Eksploroni historinë, kulturën dhe natyrën e secilit lokacion.">Eksploroni historinë, kulturën dhe natyrën e secilit lokacion.</p>
+</article>
+</div>
+</div>
+</section>
+
+<!-- EXPLORE -->
+<section id="explore" class="page">
+<div class="section-header">
+<span class="sub-heading" data-en="INTERACTIVE GUIDE" data-sq="UDHËZUES INTERAKTIV">UDHËZUES INTERAKTIV</span>
+<h1 data-en="Explore Mitrovica" data-sq="Eksploro Mitrovicën">Eksploro Mitrovicën</h1>
+<p class="section-desc" data-en="Browse the locations or choose a category to discover their stories." data-sq="Shfleto lokacionet ose zgjidh një kategori për të zbuluar historitë e tyre.">Shfleto lokacionet ose zgjidh një kategori për të zbuluar historitë e tyre.</p>
+</div>
+
+<div class="controls-bar">
+<div class="filters-group">
+<button class="filter-pill active" data-filter="all" onclick="setFilter('all',this)" data-en="All locations" data-sq="Të gjitha">Të gjitha</button>
+<button class="filter-pill" data-filter="history" onclick="setFilter('history',this)" data-en="☆ History" data-sq="☆ Historia">☆ Historia</button>
+<button class="filter-pill" data-filter="culture" onclick="setFilter('culture',this)" data-en="⚔︎ Culture" data-sq="⚔︎ Kultura">⚔︎ Kultura</button>
+<button class="filter-pill" data-filter="nature" onclick="setFilter('nature',this)" data-en="⛰︎ Nature" data-sq="⛰︎ Natyra">⛰︎ Natyra</button>
+</div>
+</div>
+
+<div id="grid" class="cards-grid"></div>
+<div class="empty-state" id="emptyGrid" hidden data-en="No matching locations found." data-sq="Nuk u gjet asnjë lokacion.">Nuk u gjet asnjë lokacion.</div>
+
+<div class="map-card explore-map">
+  <div class="map-card-header">
+    <strong data-en="Explore all locations on the map" data-sq="Eksploro të gjitha lokacionet në hartë">Eksploro të gjitha lokacionet në hartë</strong>
+    <button class="text-button" onclick="showPage('home')" data-en="Back to homepage map →" data-sq="Kthehu te harta kryesore →">Kthehu te harta kryesore →</button>
+  </div>
+  <div id="exploreMap" class="home-map-element"></div>
+</div>
+</section>
+
+<!-- QR SCANNER -->
+<section id="scan" class="page">
+<div class="section-header">
+<span class="sub-heading" data-en="MITROSCAN LIVE READER" data-sq="SKANERI MITROSCAN">SKANERI MITROSCAN</span>
+<h1 data-en="Scan a Location QR" data-sq="Skano kodin QR të lokacionit">Skano kodin QR të lokacionit</h1>
+<p class="section-desc" data-en="Start your camera or upload a QR image. You can also try the presentation simulator." data-sq="Aktivizo kamerën ose ngarko një fotografi të kodit QR. Mund të provosh edhe demonstrimin.">Aktivizo kamerën ose ngarko një fotografi të kodit QR. Mund të provosh edhe demonstrimin.</p>
+</div>
+
+<div class="scan-container">
+<div class="scanner-card">
+  <div id="reader"></div>
+  <p id="status" class="status-msg" data-en="Click “Start Camera Scanner” to activate your camera." data-sq="Kliko “Nis skanerin me kamerë” për ta aktivizuar kamerën.">Kliko “Nis skanerin me kamerë” për ta aktivizuar kamerën.</p>
+
+  <div class="scanner-action-buttons">
+    <button class="btn btn-primary" onclick="startScanner()" id="start-scan" data-en="Start Camera Scanner" data-sq="Nis skanerin me kamerë">Nis skanerin me kamerë</button>
+    <button class="btn btn-secondary" onclick="stopScanner()" id="stop-scan" disabled data-en="Stop Camera" data-sq="Ndalo kamerën">Ndalo kamerën</button>
+  </div>
+
+  <label class="btn btn-outline file-label">
+    <span data-en="Upload QR Image" data-sq="Ngarko fotografinë QR">Ngarko fotografinë QR</span>
+    <input id="qr-input-file" type="file" accept="image/*" onchange="handleQrFileUpload(event)">
+  </label>
+</div>
+
+<aside class="demo-box">
+  <span class="badge-tag" data-en="PRESENTATION SIMULATOR" data-sq="DEMONSTRIMI">DEMONSTRIMI</span>
+  <h3 data-en="Try a sample location" data-sq="Provo një lokacion">Provo një lokacion</h3>
+  <p data-en="Choose a location to open its story, or scan one of the QR codes below." data-sq="Zgjidh një lokacion për të hapur historinë e tij ose skano një nga kodet QR më poshtë.">Zgjidh një lokacion për të hapur historinë e tij ose skano një nga kodet QR më poshtë.</p>
+
+  <div id="demos" class="demo-buttons-list"></div>
+
+  <div class="board-preview-card">
+    <small data-en="SCANNABLE DEMO BOARD" data-sq="TABELË DEMONSTRUESE">TABELË DEMONSTRUESE</small>
+    <div id="demo-qr-graphic"></div>
+    <strong id="demo-qr-label">Përmendorja e Trepçës</strong>
+    <span data-en="Sample QR code for presentation" data-sq="Kod QR demonstrues për prezantim">Kod QR demonstrues për prezantim</span>
+  </div>
+
+  <div class="qr-collection">
+    <h3 data-en="Location QR Codes" data-sq="Kodet QR të lokacioneve">Kodet QR të lokacioneve</h3>
+    <p data-en="Each code opens the story of its own landmark." data-sq="Secili kod hap historinë e lokacionit përkatës.">Secili kod hap historinë e lokacionit përkatës.</p>
+    <div id="location-qr-list" class="location-qr-list"></div>
+  </div>
+</aside>
+</div>
+</section>
+
+<!-- STORY -->
+<section id="story" class="page">
+<div class="story-nav-bar">
+  <button class="btn btn-secondary" onclick="showPage('explore')" data-en="← Back to Explore" data-sq="← Kthehu te Eksploro">← Kthehu te Eksploro</button>
+  <div class="story-nav-actions">
+    <button class="btn btn-outline" id="story-favorite" onclick="toggleFavorite(currentStoryId)">♡ Të preferuarat</button>
+    <button class="btn btn-outline" onclick="jumpToStoryOnMap()" data-en="📍 View on Map" data-sq="📍 Shiko në hartë">📍 Shiko në hartë</button>
+  </div>
+</div>
+<div id="storyContent"></div>
+</section>
+
+<!-- FAVORITES -->
+<section id="favorites" class="page">
+<div class="section-header">
+<span class="sub-heading" data-en="YOUR SAVED PLACES" data-sq="LOKACIONET E RUAJTURA">LOKACIONET E RUAJTURA</span>
+<h1 data-en="Favorites" data-sq="Të preferuarat">Të preferuarat</h1>
+<p class="section-desc" data-en="Keep the Mitrovica locations you want to revisit in one place." data-sq="Mbaji në një vend lokacionet e Mitrovicës që dëshiron t'i vizitosh përsëri.">Mbaji në një vend lokacionet e Mitrovicës që dëshiron t'i vizitosh përsëri.</p>
+</div>
+<div id="favorites-grid" class="cards-grid"></div>
+<p id="favorites-empty" class="empty-state" data-en="You haven't saved any locations yet. Open Explore and tap ♡ to save one." data-sq="Ende nuk ke ruajtur asnjë lokacion. Hape Eksploro dhe shtyp ♡ për të ruajtur një të tillë.">Ende nuk ke ruajtur asnjë lokacion. Hape Eksploro dhe shtyp ♡ për të ruajtur një të tillë.</p>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="page">
+<div class="section-header">
+<span class="sub-heading" data-en="SITE MANAGEMENT" data-sq="MENAXHIMI I FAQES">SITE MANAGEMENT</span>
+<h1 data-en="Admin Panel" data-sq="Paneli i administratorit">Admin Panel</h1>
+<p class="section-desc" data-en="Add a new location to this browser's MitroScan prototype." data-sq="Shto një lokacion të ri në prototipin MitroScan të këtij shfletuesi.">Add a new location to this browser's MitroScan prototype.</p>
+</div>
+
+<div class="admin-card">
+<h2 data-en="Add a location" data-sq="Shto një lokacion">Add a location</h2>
+
+<form id="location-form">
+<div class="form-grid">
+<label>
+  <span data-en="Location name" data-sq="Emri i lokacionit">Location name</span>
+  <input name="name" required maxlength="70" placeholder="e.g. City Museum">
+</label>
+
+<label>
+  <span data-en="Albanian name" data-sq="Emri në shqip">Albanian name</span>
+  <input name="albanianName" maxlength="70" placeholder="Emri në shqip">
+</label>
+
+<label>
+  <span data-en="Category" data-sq="Kategoria">Category</span>
+  <select name="cat">
+    <option value="history">History</option>
+    <option value="culture">Culture</option>
+    <option value="nature">Nature</option>
+  </select>
+</label>
+
+<label>
+  <span data-en="Icon" data-sq="Ikona">Icon</span>
+  <input name="icon" maxlength="4" value="⚙︎">
+</label>
+
+<label>
+  <span data-en="Latitude" data-sq="Gjerësia gjeografike">Latitude</span>
+  <input name="lat" type="number" step="any" required min="-90" max="90" placeholder="42.89">
+</label>
+
+<label>
+  <span data-en="Longitude" data-sq="Gjatësia gjeografike">Longitude</span>
+  <input name="lng" type="number" step="any" required min="-180" max="180" placeholder="20.86">
+</label>
+
+<label class="full-field">
+  <span data-en="Address" data-sq="Adresa">Address</span>
+  <input name="address" maxlength="160" placeholder="Street or area">
+</label>
+
+<label class="full-field">
+  <span data-en="Short description" data-sq="Përshkrimi i shkurtër">Short description</span>
+  <textarea name="short" required maxlength="350" rows="3"></textarea>
+</label>
+
+<label class="full-field">
+  <span data-en="Full story" data-sq="Historia e plotë">Full story</span>
+  <textarea name="general" required maxlength="1800" rows="5"></textarea>
+</label>
+</div>
+
+<button class="btn btn-primary" type="submit" data-en="＋ Add Location" data-sq="＋ Shto lokacionin">＋ Add Location</button>
+<p id="admin-message" class="form-message" role="status"></p>
+</form>
+
+<div class="admin-list">
+<h3 data-en="Added locations" data-sq="Lokacionet e shtuara">Added locations</h3>
+<div id="admin-locations"></div>
+</div>
+
+<button class="btn btn-outline" onclick="adminLogout()" data-en="Exit Admin Mode" data-sq="Dil nga administrimi">Exit Admin Mode</button>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="page">
+<div class="section-header">
+<span class="sub-heading" data-en="OUR PROJECT" data-sq="PROJEKTI YNË">PROJEKTI YNË</span>
+<h1 data-en="About MitroScan" data-sq="Rreth MitroScan">Rreth MitroScan</h1>
+<p class="section-desc" data-en="A digital guide that connects Mitrovica's landmarks with the stories behind them." data-sq="Një udhëzues digjital që lidh monumentet e Mitrovicës me historitë e tyre.">Një udhëzues digjital që lidh monumentet e Mitrovicës me historitë e tyre.</p>
+</div>
+
+<div class="about-card">
+<h2 data-en="Every place has a story." data-sq="Çdo vend ka një histori.">Çdo vend ka një histori.</h2>
+<p data-en="MitroScan is an Innovation Lab project designed to help visitors, students and local citizens discover important places in Mitrovica. By combining QR codes, an interactive map and accessible information, the project makes local heritage easier to explore." data-sq="MitroScan është një projekt i Laboratorit të Inovacionit, i krijuar për t'u ndihmuar vizitorëve, nxënësve dhe banorëve të zbulojnë vende të rëndësishme në Mitrovicë. Duke kombinuar kodet QR, hartën interaktive dhe informacionin e qasshëm, projekti e bën më të lehtë eksplorimin e trashëgimisë lokale.">MitroScan është një projekt i Laboratorit të Inovacionit, i krijuar për t'u ndihmuar vizitorëve, nxënësve dhe banorëve të zbulojnë vende të rëndësishme në Mitrovicë. Duke kombinuar kodet QR, hartën interaktive dhe informacionin e qasshëm, projekti e bën më të lehtë eksplorimin e trashëgimisë lokale.</p>
+
+<p data-en="The prototype includes selected locations, a QR scanner, location stories, saved favorites and a way to report information that may need correction." data-sq="Prototipi përfshin lokacione të përzgjedhura, skaner QR, histori të lokacioneve, të preferuara të ruajtura dhe mundësinë për të raportuar informacione që mund të kenë nevojë për korrigjim.">Prototipi përfshin lokacione të përzgjedhura, skaner QR, histori të lokacioneve, të preferuara të ruajtura dhe mundësinë për të raportuar informacione që mund të kenë nevojë për korrigjim.</p>
+</div>
+</section>
+
+</main>
+
+<footer class="site-footer">MITRO<span>SCAN</span> · Innovation Lab Project</footer>
+
+<!-- REPORT MODAL -->
+<div id="report-modal" class="modal" aria-hidden="true">
+<div class="modal-card">
+<button class="modal-close" onclick="closeReport()">×</button>
+<h2 data-en="Report incorrect information" data-sq="Raporto informacion të pasaktë">Raporto informacion të pasaktë</h2>
+<p id="report-location-name"></p>
+
+<form id="report-form">
+<input type="hidden" name="locationId">
+
+<label>
+  <span data-en="What should be corrected?" data-sq="Çfarë duhet korrigjuar?">Çfarë duhet korrigjuar?</span>
+  <textarea name="message" rows="5" required maxlength="1200" placeholder="Përshkruaj informacionin që duket i pasaktë…"></textarea>
+</label>
+
+<label>
+  <span data-en="Your email (optional)" data-sq="Email-i yt (opsional)">Email-i yt (opsional)</span>
+  <input name="email" type="email" placeholder="name@example.com">
+</label>
+
+<button class="btn btn-primary" type="submit" data-en="Submit report" data-sq="Dërgo raportin">Dërgo raportin</button>
+<p id="report-message" class="form-message"></p>
+</form>
+</div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+</body>
+</html>
